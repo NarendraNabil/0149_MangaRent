@@ -51,6 +51,9 @@ dependencies {
     // 2. ViewModel Compose (Arsitektur MVVM)
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
+    // 3. Material Icons Extended (Ikon Search, Wishlist, Logout, dll)
+    implementation("androidx.compose.material:material-icons-extended:1.7.6")
+
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
