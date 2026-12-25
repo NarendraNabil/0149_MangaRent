@@ -63,15 +63,29 @@ com.example.mangarent/
 
 ---
 
-## Progress Report (Pertemuan 9 - 16)
+## Progress Mingguan (Weekly Progress)
 
-| Pertemuan | Target Progress | Status | Catatan |
-| :---: | :--- | :---: | :--- |
-| **9** | Setup project Android (`0149_MangaRent`), finalisasi SRS, penambahan dependency Gradle, README, & pembuatan `Models.kt` sesuai ERD | Selesai | Project berhasil sync Gradle; 6 data model (`User`, `Genre`, `Manga`, `Volume`, `Rental`, `Wishlist`) siap digunakan |
-| **10** | Setup backend API (`0149_API_MangaRent`), import database MySQL di XAMPP, & konfigurasi Retrofit di Android | Selesai | Tambah izin `INTERNET` + `usesCleartextTraffic`, serta `ApiConfig.kt` & `ApiService.kt` untuk koneksi ke `http://10.0.2.2:3000/` |
-| **11** | Implementasi Autentikasi JWT (Register, Login, Access Token, Refresh Token) & Session Manager | Selesai | `TokenManager`, `AuthModels`, interceptor Bearer & auto-refresh OkHttp `Authenticator`, `AuthViewModel`, layar `LoginScreen` & `RegisterScreen`, dan navigasi dasar |
-| **12** | Implementasi Navigation Compose & UI Role-Based (`admin` & `member`) | Selesai | `Routes.kt`, `CommonComponents.kt`, `AdminDashboardScreen`, `MemberDashboardScreen`, & routing multi-halaman di `AppNavigation.kt` |
-| **13** | Implementasi CRUDS Manga, Genre, dan Volume | Selesai | `CrudModels`, endpoint CRUDS di `ApiService`, `GenreViewModel`/`GenreScreen`, `MangaViewModel`/`MangaScreen` (cover Coil & detail volume Member), `VolumeViewModel`/`VolumeScreen` |
-| **14** | Implementasi CRUDS Transaksi Sewa (Rental) & Wishlist | Selesai | Endpoint & DTO Sewa + Wishlist, `RentalViewModel`/`RentalScreen` (ubah status & stok otomatis), `WishlistViewModel`/`WishlistScreen`, serta tombol Sewa & Wishlist langsung dari Katalog Manga |
-| **15** | Implementasi Local File Storage (Simpan & Baca Struk Digital `.txt`) | Selesai | `ReceiptStorage.kt` (tulis/baca/hapus `.txt` di internal storage), `ReceiptViewModel`, `ReceiptScreen`, tombol `Simpan Struk` di `RentalScreen`, & filter chip Genre di `MangaScreen` |
-| **16** | Testing, bug fixing, perapihan UI, & persiapan presentasi/wawancara | Selesai | Pembersihan kode placeholder, konfirmasi dialog Logout, perapihan `strings.xml`, kelengkapan panduan instalasi di `README.md`, & verifikasi akhir seluruh fitur SRS |
+Berikut adalah linimasa pengembangan proyek **MangaRent** yang direkonstruksi secara riil berdasarkan riwayat git commit (Pertemuan 9 – Pertemuan 16):
+
+📅 **Minggu 1 — Pertemuan 9 & 10 (25 November 2026 – 1 Desember 2026)**
+- **Inisialisasi Proyek & Setup Dependency** (`5abb31b`, `eaa49d1`, `69b81e5`, `57cea61`, `5b1bef3`, `1e5c902`): Initial commit proyek Android Jetpack Compose, penambahan dependency Navigation Compose, ViewModel (MVVM), Material Icons Extended, Retrofit/Gson, dan Coil.
+- **Model Data & Dokumentasi Awal** (`51e2444`, `caade53`, `3781bd8`): Penambahan metadata aplikasi pada `strings.xml`, definisi 6 data model sesuai ERD (`User`, `Genre`, `Manga`, `Volume`, `Rental`, `Wishlist`), serta pembuatan `README.md` proyek.
+- **Konfigurasi Jaringan & REST API** (`075a34c`, `72d1d71`, `1c22060`, `aaeaae0`): Penambahan izin `INTERNET` dan `usesCleartextTraffic` di `AndroidManifest.xml`, konfigurasi `ApiConfig` (Retrofit + OkHttpClient ke `http://10.0.2.2:3000/`), serta `ApiService` dengan endpoint health check.
+
+📅 **Minggu 2 — Pertemuan 11 (2 Desember 2026 – 8 Desember 2026)**
+- **Sistem Autentikasi JWT & Session Manager** (`8f44d93`, `9e96f15`, `6dd7ee1`, `b6babf5`, `28c06d0`): Implementasi `TokenManager` (`SharedPreferences`), model DTO autentikasi, endpoint Register/Login/Refresh/Logout, interceptor `Bearer` token beserta auto-refresh OkHttp `Authenticator`, dan `AuthViewModel`.
+- **Antarmuka Login, Register & Navigasi Awal** (`b88dc46`, `352cb18`, `94aba13`, `ed08256`, `04ad7a2`): Pembuatan `LoginScreen`, `RegisterScreen` dengan pemilihan role (`Admin`/`Member`), inisialisasi `TokenManager` di `MainActivity`, dan routing dasar di `AppNavigation`.
+
+📅 **Minggu 3 — Pertemuan 12 & 13 (9 Desember 2026 – 15 Desember 2026)**
+- **Navigasi Multi-Halaman & Dashboard Role-Based** (`349c8bc`, `4b30883`, `4607426`, `a18885d`, `275a9de`): Pembuatan konstanta `Routes`, komponen UI reusable (`DashboardMenuCard`, `SimpleSearchBar`), serta pemisahan tampilan `AdminDashboardScreen` dan `MemberDashboardScreen`.
+- **CRUDS Genre, Manga & Volume** (`4c6cf04`, `bcd47bc`, `328b6ba`, `ab7d6e5`, `9b37749`, `0b9cf1e`, `12b7e4a`, `a7d0e96`, `b550ebf`): Penambahan endpoint & DTO CRUDS di `ApiService`, pembuatan `GenreScreen`/`GenreViewModel`, `MangaScreen`/`MangaViewModel` (kelola Admin & katalog Member dengan sampul Coil), serta `VolumeScreen`/`VolumeViewModel`.
+- **Optimasi Kelola Volume & Stok** (`1bd1287`, `0651052`): Penambahan filter chip per komik, tombol tambah volume berikutnya 1-klik, dan kontrol stepper stok (`-`/`+`) langsung pada kartu volume.
+
+📅 **Minggu 4 — Pertemuan 14 (16 Desember 2026 – 21 Desember 2026)**
+- **CRUDS Transaksi Sewa (Rental)** (`f61283f`, `639fdd7`, `cede7d9`, `a8e3ae2`, `5ac35cb`): Penambahan endpoint & DTO penyewaan, aksi sewa langsung dari dialog detail Katalog Manga Member, `RentalViewModel`, dan `RentalScreen` (riwayat sewa Member serta kelola status `Dipinjam`/`Dikembalikan` oleh Admin).
+- **CRUDS Wishlist Pribadi** (`5785949`, `25f73b1`, `2088a0e`, `9796a80`): Pembuatan `WishlistScreen` dan `WishlistViewModel` untuk menambah, mencari, memperbarui catatan pribadi, dan menghapus item wishlist Member.
+
+📅 **Minggu 5 — Pertemuan 15 & 16 (22 Desember 2026 – 25 Desember 2026)**
+- **Filter Chip Genre Katalog** (`a29cff3`, `7c0c00e`, `77a7367`): Penambahan query parameter `genre_id` pada `ApiService` serta barisan `FilterChip` genre pada `MangaScreen` untuk penyaringan komik.
+- **Local File Storage Struk Digital (`.txt`) & Batas Kembali** (`4fea3b6`, `9ac7b3b`, `f3621b7`, `f601480`, `948157c`, `94aac51`, `53ea10e`): Implementasi `ReceiptStorage` untuk menulis, membaca, dan menghapus file struk `.txt` secara luring di internal storage perangkat, `ReceiptViewModel`, `ReceiptScreen`, tombol `Simpan Struk` pada `RentalScreen`, serta tampilan otomatis tanggal batas kembali.
+- **Finalisasi UI, Validasi & Perapihan Kode** (`14f73c4`, `0c8ce05`, `83f0166`, `17e8622`, `58086c5`, `d6c59ae`, `07e0065`, `172925b`, `9736862`, `5949aac`): Penambahan dialog konfirmasi logout, perapihan `strings.xml`, penyatuan utilitas `formatRupiah` & `MangaCoverBox` rasio 9:16 (dengan fallback offline), validasi format email, pembersihan error navigasi, dan tombol Refresh di seluruh layar CRUDS.
