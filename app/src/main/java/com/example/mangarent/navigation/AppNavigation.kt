@@ -10,11 +10,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.mangarent.ui.auth.LoginScreen
 import com.example.mangarent.ui.auth.RegisterScreen
-import com.example.mangarent.ui.components.PlaceholderFeatureScreen
 import com.example.mangarent.ui.dashboard.AdminDashboardScreen
 import com.example.mangarent.ui.dashboard.MemberDashboardScreen
 import com.example.mangarent.ui.genre.GenreScreen
 import com.example.mangarent.ui.manga.MangaScreen
+import com.example.mangarent.ui.receipt.ReceiptScreen
 import com.example.mangarent.ui.rental.RentalScreen
 import com.example.mangarent.ui.volume.VolumeScreen
 import com.example.mangarent.ui.wishlist.WishlistScreen
@@ -117,7 +117,8 @@ fun AppNavigation(
         composable(Routes.RENTAL_LIST) {
             RentalScreen(
                 isAdmin = isAdmin,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onOpenReceipts = { navController.navigate(Routes.RECEIPT_LIST) }
             )
         }
 
@@ -126,11 +127,7 @@ fun AppNavigation(
         }
 
         composable(Routes.RECEIPT_LIST) {
-            PlaceholderFeatureScreen(
-                title = "Struk Tersimpan (Offline)",
-                description = "Fitur Local File Storage (.txt) akan diimplementasikan di Pertemuan 15.",
-                onBack = { navController.popBackStack() }
-            )
+            ReceiptScreen(onBack = { navController.popBackStack() })
         }
     }
 }
