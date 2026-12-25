@@ -3,6 +3,8 @@ package com.example.mangarent.storage
 import android.content.Context
 import com.example.mangarent.model.Rental
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 
 data class SavedReceipt(
@@ -23,10 +25,26 @@ object ReceiptStorage {
         return dir
     }
 
+    // Hitung tanggal batas kembali (tanggal_sewa + durasi_hari) aman untuk API 24+
+    fun calculateDueDate(tanggalSewa: String, durasiHari: Int): String {
+        val datePart = tanggalSewa.take(10)
+        return try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            val parsed = sdf.parse(datePart) ?: return "-"
+            val calendar = Calendar.getInstance()
+            calendar.time = parsed
+            calendar.add(Calendar.DAY_OF_MONTH, durasiHari)
+            sdf.format(calendar.time)
+        } catch (_: Exception) {
+            "-"
+        }
+    }
+
     fun saveReceipt(context: Context, rental: Rental, borrowerName: String): String {
         val dir = getReceiptDir(context)
         val fileName = "struk_sewa_${rental.id}.txt"
         val formattedTotal = String.format(Locale.US, "%,d", rental.totalHarga.toLong()).replace(',', '.')
+        val dueDate = calculateDueDate(rental.tanggalSewa, rental.durasiHari)
 
         val content = buildString {
             appendLine("================================")
@@ -39,6 +57,7 @@ object ReceiptStorage {
             appendLine("Volume       : Volume ${rental.nomorVolume ?: "-"}")
             appendLine("Tanggal Sewa : ${rental.tanggalSewa.take(10)}")
             appendLine("Durasi Sewa  : ${rental.durasiHari} hari")
+            appendLine("Batas Kembali: $dueDate")
             appendLine("Total Biaya  : Rp $formattedTotal")
             appendLine("Status       : ${rental.status}")
             appendLine("================================")

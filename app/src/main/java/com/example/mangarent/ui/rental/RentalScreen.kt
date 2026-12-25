@@ -181,9 +181,18 @@ fun RentalScreen(
                                         fontWeight = FontWeight.Medium
                                     )
                                     Text(
-                                        text = "Tanggal: ${rental.tanggalSewa.take(10)}",
+                                        text = "Tanggal Sewa: ${rental.tanggalSewa.take(10)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = "Batas Kembali: ${ReceiptStorage.calculateDueDate(rental.tanggalSewa, rental.durasiHari)}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (rental.status == "Dipinjam") {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
                                     )
 
                                     if (isAdmin) {
