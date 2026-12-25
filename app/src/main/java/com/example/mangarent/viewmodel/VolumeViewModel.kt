@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 data class VolumeUiState(
     val items: List<Volume> = emptyList(),
     val mangas: List<Manga> = emptyList(),
+    val selectedMangaId: Int? = null,
     val searchQuery: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
@@ -36,11 +37,17 @@ class VolumeViewModel : ViewModel() {
         loadMangas()
     }
 
-    fun loadVolumes(query: String = _uiState.value.searchQuery) {
+    fun loadVolumes(
+        query: String = _uiState.value.searchQuery,
+        mangaId: Int? = _uiState.value.selectedMangaId
+    ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                val res = ApiConfig.apiService.getVolumes(q = query.ifBlank { null })
+                val res = ApiConfig.apiService.getVolumes(
+                    q = query.ifBlank { null },
+                    mangaId = mangaId
+                )
                 if (res.isSuccessful && res.body()?.success == true) {
                     _uiState.update {
                         it.copy(isLoading = false, items = res.body()?.data ?: emptyList())
@@ -72,7 +79,58 @@ class VolumeViewModel : ViewModel() {
 
     fun onSearchChange(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        loadVolumes(query)
+        loadVolumes(query = query)
+    }
+
+    fun onSelectManga(mangaId: Int?) {
+        _uiState.update { it.copy(selectedMangaId = mangaId) }
+        loadVolumes(mangaId = mangaId)
+    }
+
+    // Hitung otomatis nomor volume berikutnya untuk manga tertentu
+    fun getNextVolumeNumber(mangaId: Int): Int {
+        val maxVol = _uiState.value.items
+            .filter { it.mangaId == mangaId }
+            .maxOfOrNull { it.nomorVolume } ?: 0
+        return maxVol + 1
+    }
+
+    // Tambah volume berikutnya dalam 1 klik tanpa mengetik
+    fun quickAddNextVolume(mangaId: Int, defaultStok: Int = 5) {
+        val nextVol = getNextVolumeNumber(mangaId)
+        createVolume(mangaId, nextVol.toString(), defaultStok.toString())
+    }
+
+    // Ubah stok langsung (+1 / -1) dari kartu volume
+    fun adjustStock(volume: Volume, delta: Int) {
+        val newStok = (volume.stok + delta).coerceAtLeast(0)
+        if (newStok == volume.stok) return
+
+        viewModelScope.launch {
+            try {
+                val res = ApiConfig.apiService.updateVolume(
+                    id = volume.id,
+                    request = VolumeRequest(
+                        mangaId = volume.mangaId,
+                        nomorVolume = volume.nomorVolume,
+                        stok = newStok
+                    )
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _uiState.update {
+                        it.copy(infoMessage = "Stok Volume ${volume.nomorVolume} diperbarui menjadi $newStok")
+                    }
+                    loadVolumes()
+                } else {
+                    val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal memperbarui stok."
+                    _uiState.update { it.copy(errorMessage = msg) }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(errorMessage = "Koneksi gagal: ${e.localizedMessage ?: "Error"}")
+                }
+            }
+        }
     }
 
     fun createVolume(mangaId: Int, nomorVolumeText: String, stokText: String) {
@@ -92,7 +150,7 @@ class VolumeViewModel : ViewModel() {
                     VolumeRequest(mangaId = mangaId, nomorVolume = nomorVolume, stok = stok)
                 )
                 if (res.isSuccessful && res.body()?.success == true) {
-                    _uiState.update { it.copy(infoMessage = "Volume berhasil ditambahkan.") }
+                    _uiState.update { it.copy(infoMessage = "Volume $nomorVolume berhasil ditambahkan.") }
                     loadVolumes()
                 } else {
                     val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal menambahkan volume."
