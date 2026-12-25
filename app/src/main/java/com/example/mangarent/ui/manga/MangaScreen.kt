@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -56,18 +55,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.example.mangarent.model.Genre
 import com.example.mangarent.model.Manga
+import com.example.mangarent.ui.components.MangaCoverBox
 import com.example.mangarent.ui.components.SimpleSearchBar
+import com.example.mangarent.ui.components.formatRupiah
 import com.example.mangarent.viewmodel.MangaViewModel
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -190,14 +187,10 @@ fun MangaScreen(
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    AsyncImage(
-                                        model = manga.urlSampul
-                                            ?: "https://placehold.co/300x420/png?text=Manga",
+                                    MangaCoverBox(
+                                        imageUrl = manga.urlSampul,
                                         contentDescription = manga.judul,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(width = 64.dp, height = 90.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                        modifier = Modifier.size(width = 64.dp, height = 90.dp)
                                     )
 
                                     Spacer(modifier = Modifier.width(12.dp))
@@ -389,6 +382,14 @@ private fun MemberMangaDetailDialog(
                             }
                         }
 
+                        if (volumes.all { it.stok == 0 }) {
+                            Text(
+                                text = "Semua volume sedang habis stoknya.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        }
+
                         // Stepper Durasi Sewa
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -552,9 +553,4 @@ private fun MangaFormDialog(
             }
         }
     )
-}
-
-private fun formatRupiah(amount: Double): String {
-    val formatted = String.format(Locale.US, "%,d", amount.toLong()).replace(',', '.')
-    return "Rp $formatted"
 }

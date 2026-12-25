@@ -51,9 +51,9 @@ import com.example.mangarent.model.Rental
 import com.example.mangarent.network.ApiConfig
 import com.example.mangarent.storage.ReceiptStorage
 import com.example.mangarent.ui.components.SimpleSearchBar
+import com.example.mangarent.ui.components.formatRupiah
 import com.example.mangarent.viewmodel.RentalViewModel
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -275,9 +275,4 @@ fun RentalScreen(
             }
         )
     }
-}
-
-private fun formatRupiah(amount: Double): String {
-    val formatted = String.format(Locale.US, "%,d", amount.toLong()).replace(',', '.')
-    return "Rp $formatted"
 }

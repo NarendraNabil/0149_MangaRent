@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -47,17 +46,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.example.mangarent.model.Manga
 import com.example.mangarent.model.Wishlist
+import com.example.mangarent.ui.components.MangaCoverBox
 import com.example.mangarent.ui.components.SimpleSearchBar
+import com.example.mangarent.ui.components.formatRupiah
 import com.example.mangarent.viewmodel.WishlistViewModel
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -140,14 +137,10 @@ fun WishlistScreen(
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    AsyncImage(
-                                        model = item.urlSampul
-                                            ?: "https://placehold.co/300x420/png?text=Manga",
+                                    MangaCoverBox(
+                                        imageUrl = item.urlSampul,
                                         contentDescription = item.judulManga,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(width = 56.dp, height = 80.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                        modifier = Modifier.size(width = 56.dp, height = 80.dp)
                                     )
 
                                     Spacer(modifier = Modifier.width(12.dp))
@@ -340,9 +333,4 @@ private fun EditWishlistNoteDialog(
             }
         }
     )
-}
-
-private fun formatRupiah(amount: Double): String {
-    val formatted = String.format(Locale.US, "%,d", amount.toLong()).replace(',', '.')
-    return "Rp $formatted"
 }
