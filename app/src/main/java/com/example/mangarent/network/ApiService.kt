@@ -56,7 +56,10 @@ interface ApiService {
 
     // --- MANGAS (CRUDS) ---
     @GET("api/mangas")
-    suspend fun getMangas(@Query("q") q: String? = null): Response<ApiResponse<List<Manga>>>
+    suspend fun getMangas(
+        @Query("q") q: String? = null,
+        @Query("genre_id") genreId: Int? = null
+    ): Response<ApiResponse<List<Manga>>>
 
     @POST("api/mangas")
     suspend fun createManga(@Body request: MangaRequest): Response<ApiResponse<Manga>>
