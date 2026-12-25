@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 data class MangaUiState(
     val items: List<Manga> = emptyList(),
     val genres: List<Genre> = emptyList(),
+    val selectedGenreId: Int? = null,
     val selectedMangaVolumes: List<Volume> = emptyList(),
     val isLoadingVolumes: Boolean = false,
     val searchQuery: String = "",
@@ -41,11 +42,17 @@ class MangaViewModel : ViewModel() {
         loadGenres()
     }
 
-    fun loadMangas(query: String = _uiState.value.searchQuery) {
+    fun loadMangas(
+        query: String = _uiState.value.searchQuery,
+        genreId: Int? = _uiState.value.selectedGenreId
+    ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                val res = ApiConfig.apiService.getMangas(q = query.ifBlank { null })
+                val res = ApiConfig.apiService.getMangas(
+                    q = query.ifBlank { null },
+                    genreId = genreId
+                )
                 if (res.isSuccessful && res.body()?.success == true) {
                     _uiState.update {
                         it.copy(isLoading = false, items = res.body()?.data ?: emptyList())
@@ -95,7 +102,12 @@ class MangaViewModel : ViewModel() {
 
     fun onSearchChange(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        loadMangas(query)
+        loadMangas(query = query)
+    }
+
+    fun onSelectGenre(genreId: Int?) {
+        _uiState.update { it.copy(selectedGenreId = genreId) }
+        loadMangas(genreId = genreId)
     }
 
     fun createManga(
