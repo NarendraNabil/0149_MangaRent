@@ -2,8 +2,10 @@ package com.example.mangarent.network
 
 import com.example.mangarent.model.Genre
 import com.example.mangarent.model.Manga
+import com.example.mangarent.model.Rental
 import com.example.mangarent.model.User
 import com.example.mangarent.model.Volume
+import com.example.mangarent.model.Wishlist
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
@@ -80,4 +82,36 @@ interface ApiService {
 
     @DELETE("api/volumes/{id}")
     suspend fun deleteVolume(@Path("id") id: Int): Response<ApiResponse<Any>>
+
+    // --- RENTALS / SEWA (CRUDS) ---
+    @GET("api/rentals")
+    suspend fun getRentals(@Query("q") q: String? = null): Response<ApiResponse<List<Rental>>>
+
+    @POST("api/rentals")
+    suspend fun createRental(@Body request: CreateRentalRequest): Response<ApiResponse<Rental>>
+
+    @PUT("api/rentals/{id}")
+    suspend fun updateRentalStatus(
+        @Path("id") id: Int,
+        @Body request: UpdateRentalStatusRequest
+    ): Response<ApiResponse<Rental>>
+
+    @DELETE("api/rentals/{id}")
+    suspend fun deleteRental(@Path("id") id: Int): Response<ApiResponse<Any>>
+
+    // --- WISHLISTS (CRUDS) ---
+    @GET("api/wishlists")
+    suspend fun getWishlists(@Query("q") q: String? = null): Response<ApiResponse<List<Wishlist>>>
+
+    @POST("api/wishlists")
+    suspend fun createWishlist(@Body request: CreateWishlistRequest): Response<ApiResponse<Wishlist>>
+
+    @PUT("api/wishlists/{id}")
+    suspend fun updateWishlist(
+        @Path("id") id: Int,
+        @Body request: UpdateWishlistRequest
+    ): Response<ApiResponse<Wishlist>>
+
+    @DELETE("api/wishlists/{id}")
+    suspend fun deleteWishlist(@Path("id") id: Int): Response<ApiResponse<Any>>
 }
