@@ -1,37 +1,18 @@
 package com.example.mangarent.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.mangarent.model.User
 import com.example.mangarent.ui.auth.LoginScreen
 import com.example.mangarent.ui.auth.RegisterScreen
+import com.example.mangarent.ui.components.PlaceholderFeatureScreen
+import com.example.mangarent.ui.dashboard.AdminDashboardScreen
+import com.example.mangarent.ui.dashboard.MemberDashboardScreen
 import com.example.mangarent.viewmodel.AuthViewModel
 
 @Composable
@@ -41,17 +22,19 @@ fun AppNavigation(
     val navController = rememberNavController()
     val uiState by authViewModel.uiState.collectAsState()
 
-    val startDestination = if (uiState.isLoggedIn) "home" else "login"
+    val isAdmin = uiState.currentUser?.role == "admin"
+    val homeRoute = if (isAdmin) Routes.ADMIN_DASHBOARD else Routes.MEMBER_DASHBOARD
+    val startDestination = if (uiState.isLoggedIn) homeRoute else Routes.LOGIN
 
-    // Pindah layar otomatis saat status login berubah
-    LaunchedEffect(uiState.isLoggedIn) {
+    // Pindah halaman otomatis saat login / logout
+    LaunchedEffect(uiState.isLoggedIn, uiState.currentUser?.role) {
         val currentRoute = navController.currentDestination?.route
-        if (uiState.isLoggedIn && currentRoute != "home") {
-            navController.navigate("home") {
+        if (uiState.isLoggedIn && (currentRoute == Routes.LOGIN || currentRoute == Routes.REGISTER)) {
+            navController.navigate(homeRoute) {
                 popUpTo(0) { inclusive = true }
             }
-        } else if (!uiState.isLoggedIn && currentRoute == "home") {
-            navController.navigate("login") {
+        } else if (!uiState.isLoggedIn && currentRoute != Routes.LOGIN && currentRoute != Routes.REGISTER) {
+            navController.navigate(Routes.LOGIN) {
                 popUpTo(0) { inclusive = true }
             }
         }
@@ -61,7 +44,8 @@ fun AppNavigation(
         navController = navController,
         startDestination = startDestination
     ) {
-        composable("login") {
+        // --- AUTH ---
+        composable(Routes.LOGIN) {
             LoginScreen(
                 uiState = uiState,
                 onLoginClick = { email, password ->
@@ -69,12 +53,12 @@ fun AppNavigation(
                 },
                 onNavigateToRegister = {
                     authViewModel.clearMessages()
-                    navController.navigate("register")
+                    navController.navigate(Routes.REGISTER)
                 }
             )
         }
 
-        composable("register") {
+        composable(Routes.REGISTER) {
             RegisterScreen(
                 uiState = uiState,
                 onRegisterClick = { nama, email, password, role ->
@@ -86,81 +70,76 @@ fun AppNavigation(
             )
         }
 
-        composable("home") {
-            WelcomeHomeScreen(
+        // --- DASHBOARD ROLE-BASED ---
+        composable(Routes.ADMIN_DASHBOARD) {
+            AdminDashboardScreen(
                 user = uiState.currentUser,
+                onOpenGenres = { navController.navigate(Routes.GENRE_LIST) },
+                onOpenMangas = { navController.navigate(Routes.MANGA_LIST) },
+                onOpenVolumes = { navController.navigate(Routes.VOLUME_LIST) },
+                onOpenRentals = { navController.navigate(Routes.RENTAL_LIST) },
                 onLogoutClick = { authViewModel.logout() }
             )
         }
-    }
-}
 
-@Composable
-private fun WelcomeHomeScreen(
-    user: User?,
-    onLogoutClick: () -> Unit
-) {
-    Scaffold { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "Selamat Datang!",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = user?.nama ?: "-",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = user?.email ?: "-",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    AssistChip(
-                        onClick = {},
-                        label = {
-                            Text(text = (user?.role ?: "member").uppercase())
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "Autentikasi JWT berhasil! Dashboard penuh Admin & Member akan ditambahkan pada Pertemuan 12.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+        composable(Routes.MEMBER_DASHBOARD) {
+            MemberDashboardScreen(
+                user = uiState.currentUser,
+                onOpenCatalog = { navController.navigate(Routes.MANGA_LIST) },
+                onOpenWishlist = { navController.navigate(Routes.WISHLIST_LIST) },
+                onOpenRentals = { navController.navigate(Routes.RENTAL_LIST) },
+                onOpenReceipts = { navController.navigate(Routes.RECEIPT_LIST) },
+                onLogoutClick = { authViewModel.logout() }
+            )
+        }
 
-            Spacer(modifier = Modifier.height(20.dp))
+        // --- FITUR UTAMA (akan diisi bertahap pada Pertemuan 13-15) ---
+        composable(Routes.GENRE_LIST) {
+            PlaceholderFeatureScreen(
+                title = "Kelola Genre",
+                description = "Fitur CRUDS Genre akan diimplementasikan di Pertemuan 13.",
+                onBack = { navController.popBackStack() }
+            )
+        }
 
-            Button(
-                onClick = onLogoutClick,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Icon(Icons.Default.Logout, contentDescription = null)
-                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
-                Text("Logout")
-            }
+        composable(Routes.MANGA_LIST) {
+            PlaceholderFeatureScreen(
+                title = if (isAdmin) "Kelola Manga" else "Katalog Manga",
+                description = "Fitur CRUDS Manga & Katalog akan diimplementasikan di Pertemuan 13.",
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.VOLUME_LIST) {
+            PlaceholderFeatureScreen(
+                title = "Kelola Volume & Stok",
+                description = "Fitur CRUDS Volume & Stok akan diimplementasikan di Pertemuan 13.",
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.RENTAL_LIST) {
+            PlaceholderFeatureScreen(
+                title = if (isAdmin) "Kelola Transaksi Sewa" else "Riwayat Sewa",
+                description = "Fitur CRUDS Transaksi Sewa akan diimplementasikan di Pertemuan 14.",
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.WISHLIST_LIST) {
+            PlaceholderFeatureScreen(
+                title = "Wishlist Saya",
+                description = "Fitur CRUDS Wishlist akan diimplementasikan di Pertemuan 14.",
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.RECEIPT_LIST) {
+            PlaceholderFeatureScreen(
+                title = "Struk Tersimpan (Offline)",
+                description = "Fitur Local File Storage (.txt) akan diimplementasikan di Pertemuan 15.",
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }
