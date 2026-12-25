@@ -13,6 +13,9 @@ import com.example.mangarent.ui.auth.RegisterScreen
 import com.example.mangarent.ui.components.PlaceholderFeatureScreen
 import com.example.mangarent.ui.dashboard.AdminDashboardScreen
 import com.example.mangarent.ui.dashboard.MemberDashboardScreen
+import com.example.mangarent.ui.genre.GenreScreen
+import com.example.mangarent.ui.manga.MangaScreen
+import com.example.mangarent.ui.volume.VolumeScreen
 import com.example.mangarent.viewmodel.AuthViewModel
 
 @Composable
@@ -93,29 +96,20 @@ fun AppNavigation(
             )
         }
 
-        // --- FITUR UTAMA (akan diisi bertahap pada Pertemuan 13-15) ---
+        // --- FITUR UTAMA ---
         composable(Routes.GENRE_LIST) {
-            PlaceholderFeatureScreen(
-                title = "Kelola Genre",
-                description = "Fitur CRUDS Genre akan diimplementasikan di Pertemuan 13.",
-                onBack = { navController.popBackStack() }
-            )
+            GenreScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.MANGA_LIST) {
-            PlaceholderFeatureScreen(
-                title = if (isAdmin) "Kelola Manga" else "Katalog Manga",
-                description = "Fitur CRUDS Manga & Katalog akan diimplementasikan di Pertemuan 13.",
+            MangaScreen(
+                isAdmin = isAdmin,
                 onBack = { navController.popBackStack() }
             )
         }
 
         composable(Routes.VOLUME_LIST) {
-            PlaceholderFeatureScreen(
-                title = "Kelola Volume & Stok",
-                description = "Fitur CRUDS Volume & Stok akan diimplementasikan di Pertemuan 13.",
-                onBack = { navController.popBackStack() }
-            )
+            VolumeScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.RENTAL_LIST) {
