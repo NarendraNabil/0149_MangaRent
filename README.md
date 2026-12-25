@@ -3,7 +3,7 @@
 **MangaRent: Aplikasi Rental Komik Manga Berbasis Android Menggunakan Jetpack Compose**
 
 - **Nama:** Narendra Nabil Putra Wardana
-- **NIM (4 Digit Terakhir):** 0149
+- **NIM:** 20240140149
 - **Tema:** Bisnis
 - **Repository Mobile:** https://github.com/NarendraNabil/0149_MangaRent.git
 - **Repository API:** https://github.com/NarendraNabil/0149_API_MangaRent.git
