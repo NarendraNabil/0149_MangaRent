@@ -140,7 +140,7 @@ fun WishlistScreen(
                                     MangaCoverBox(
                                         imageUrl = item.urlSampul,
                                         contentDescription = item.judulManga,
-                                        modifier = Modifier.size(width = 56.dp, height = 80.dp)
+                                        modifier = Modifier.size(width = 54.dp, height = 96.dp)
                                     )
 
                                     Spacer(modifier = Modifier.width(12.dp))

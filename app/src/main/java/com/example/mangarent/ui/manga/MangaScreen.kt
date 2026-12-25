@@ -190,7 +190,7 @@ fun MangaScreen(
                                     MangaCoverBox(
                                         imageUrl = manga.urlSampul,
                                         contentDescription = manga.judul,
-                                        modifier = Modifier.size(width = 64.dp, height = 90.dp)
+                                        modifier = Modifier.size(width = 63.dp, height = 112.dp)
                                     )
 
                                     Spacer(modifier = Modifier.width(12.dp))
