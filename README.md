@@ -53,7 +53,7 @@ com.example.mangarent/
 | Pertemuan | Target Progress | Status | Catatan |
 | :---: | :--- | :---: | :--- |
 | **9** | Setup project Android (`0149_MangaRent`), finalisasi SRS, penambahan dependency Gradle, README, & pembuatan `Models.kt` sesuai ERD | Selesai | Project berhasil sync Gradle; 6 data model (`User`, `Genre`, `Manga`, `Volume`, `Rental`, `Wishlist`) siap digunakan |
-| **10** | Setup backend API (`0149_API_MangaRent`), import database MySQL di XAMPP, & konfigurasi Retrofit di Android | Belum | - |
+| **10** | Setup backend API (`0149_API_MangaRent`), import database MySQL di XAMPP, & konfigurasi Retrofit di Android | Selesai | Tambah izin `INTERNET` + `usesCleartextTraffic`, serta `ApiConfig.kt` & `ApiService.kt` untuk koneksi ke `http://10.0.2.2:3000/` |
 | **11** | Implementasi Autentikasi JWT (Register, Login, Access Token, Refresh Token) & Session Manager | Belum | - |
 | **12** | Implementasi Navigation Compose & UI Role-Based (`admin` & `member`) | Belum | - |
 | **13** | Implementasi CRUDS Manga, Genre, dan Volume | Belum | - |
