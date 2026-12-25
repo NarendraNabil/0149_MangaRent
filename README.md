@@ -1,4 +1,4 @@
-# 0149_MangaRent
+# MangaRent
 
 **MangaRent: Aplikasi Rental Komik Manga Berbasis Android Menggunakan Jetpack Compose**
 
@@ -15,7 +15,7 @@ MangaRent adalah aplikasi mobile berbasis Android yang dibangun menggunakan **Je
 
 ---
 
-## Daftar Fitur (Sesuai SRS)
+## Daftar Fitur
 - [x] Autentikasi JWT (Register, Login, Access Token & Refresh Token)
 - [x] Role-Based Access (`admin` & `member`)
 - [x] Navigation Compose (Multi-page routing)
