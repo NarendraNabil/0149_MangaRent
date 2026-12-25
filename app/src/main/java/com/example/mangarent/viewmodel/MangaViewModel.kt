@@ -6,6 +6,8 @@ import com.example.mangarent.model.Genre
 import com.example.mangarent.model.Manga
 import com.example.mangarent.model.Volume
 import com.example.mangarent.network.ApiConfig
+import com.example.mangarent.network.CreateRentalRequest
+import com.example.mangarent.network.CreateWishlistRequest
 import com.example.mangarent.network.MangaRequest
 import com.example.mangarent.network.parseApiError
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -201,6 +203,55 @@ class MangaViewModel : ViewModel() {
             } catch (e: Exception) {
                 _uiState.update {
                     it.copy(isLoading = false, errorMessage = "Koneksi gagal: ${e.localizedMessage ?: "Error"}")
+                }
+            }
+        }
+    }
+
+    // Aksi Member: menyewa volume langsung dari Katalog Manga
+    fun rentVolume(mangaId: Int, volumeId: Int, durasiHari: Int) {
+        if (volumeId <= 0 || durasiHari < 1) {
+            _uiState.update { it.copy(errorMessage = "Pilih volume tersedia dan durasi minimal 1 hari.") }
+            return
+        }
+        viewModelScope.launch {
+            try {
+                val res = ApiConfig.apiService.createRental(
+                    CreateRentalRequest(volumeId = volumeId, durasiHari = durasiHari)
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _uiState.update {
+                        it.copy(infoMessage = "Berhasil menyewa komik! Cek menu Riwayat Sewa.")
+                    }
+                    loadVolumesForManga(mangaId)
+                } else {
+                    val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal membuat transaksi sewa."
+                    _uiState.update { it.copy(errorMessage = msg) }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(errorMessage = "Koneksi gagal: ${e.localizedMessage ?: "Error"}")
+                }
+            }
+        }
+    }
+
+    // Aksi Member: simpan manga ke Wishlist langsung dari Katalog Manga
+    fun addToWishlist(mangaId: Int, catatan: String = "") {
+        viewModelScope.launch {
+            try {
+                val res = ApiConfig.apiService.createWishlist(
+                    CreateWishlistRequest(mangaId = mangaId, catatan = catatan.trim().ifBlank { null })
+                )
+                if (res.isSuccessful && res.body()?.success == true) {
+                    _uiState.update { it.copy(infoMessage = "Manga ditambahkan ke Wishlist.") }
+                } else {
+                    val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal menambahkan ke wishlist."
+                    _uiState.update { it.copy(errorMessage = msg) }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(errorMessage = "Koneksi gagal: ${e.localizedMessage ?: "Error"}")
                 }
             }
         }
