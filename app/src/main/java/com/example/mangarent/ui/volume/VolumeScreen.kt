@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -19,10 +21,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -108,8 +113,47 @@ fun VolumeScreen(
                 query = uiState.searchQuery,
                 onQueryChange = { viewModel.onSearchChange(it) },
                 placeholder = "Cari judul manga atau nomor volume...",
-                modifier = Modifier.padding(vertical = 8.dp)
+                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
             )
+
+            // Filter cepat pilih 1 komik
+            if (uiState.mangas.isNotEmpty()) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = uiState.selectedMangaId == null,
+                            onClick = { viewModel.onSelectManga(null) },
+                            label = { Text("Semua") }
+                        )
+                    }
+                    items(uiState.mangas, key = { it.id }) { manga ->
+                        FilterChip(
+                            selected = uiState.selectedMangaId == manga.id,
+                            onClick = { viewModel.onSelectManga(manga.id) },
+                            label = { Text(manga.judul) }
+                        )
+                    }
+                }
+            }
+
+            // Tombol 1 klik untuk langsung tambah volume berikutnya saat 1 komik dipilih
+            val selectedId = uiState.selectedMangaId
+            if (selectedId != null) {
+                val nextVol = viewModel.getNextVolumeNumber(selectedId)
+                FilledTonalButton(
+                    onClick = { viewModel.quickAddNextVolume(selectedId, defaultStok = 5) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = null)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Tambah Vol. $nextVol (Stok 5 • 1 Klik)")
+                }
+            }
 
             when {
                 uiState.isLoading && uiState.items.isEmpty() -> {
@@ -134,39 +178,88 @@ fun VolumeScreen(
                     ) {
                         items(uiState.items, key = { it.id }) { volume ->
                             ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-                                Row(
+                                Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
+                                        .padding(14.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = volume.judulManga ?: "Manga #${volume.mangaId}",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = "Volume ${volume.nomorVolume}  •  Stok: ${volume.stok}",
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    IconButton(
-                                        onClick = {
-                                            editingVolume = volume
-                                            showFormDialog = true
-                                        }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Icon(Icons.Default.Edit, contentDescription = "Edit Volume")
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = volume.judulManga ?: "Manga #${volume.mangaId}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold
+                                            )
+                                            Text(
+                                                text = "Volume ${volume.nomorVolume}",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                        IconButton(
+                                            onClick = {
+                                                editingVolume = volume
+                                                showFormDialog = true
+                                            }
+                                        ) {
+                                            Icon(Icons.Default.Edit, contentDescription = "Edit Volume")
+                                        }
+                                        IconButton(onClick = { deletingVolume = volume }) {
+                                            Icon(
+                                                Icons.Default.Delete,
+                                                contentDescription = "Hapus Volume",
+                                                tint = MaterialTheme.colorScheme.error
+                                            )
+                                        }
                                     }
-                                    IconButton(onClick = { deletingVolume = volume }) {
-                                        Icon(
-                                            Icons.Default.Delete,
-                                            contentDescription = "Hapus Volume",
-                                            tint = MaterialTheme.colorScheme.error
+
+                                    Spacer(modifier = Modifier.height(8.dp))
+
+                                    // Kontrol cepat stok (- / +) langsung di kartu
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = "Stok Tersedia:",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            FilledTonalIconButton(
+                                                onClick = { viewModel.adjustStock(volume, -1) },
+                                                enabled = volume.stok > 0,
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.Remove,
+                                                    contentDescription = "Kurangi stok",
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                            Text(
+                                                text = "${volume.stok}",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                            FilledTonalIconButton(
+                                                onClick = { viewModel.adjustStock(volume, +1) },
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.Add,
+                                                    contentDescription = "Tambah stok",
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -181,6 +274,8 @@ fun VolumeScreen(
         VolumeFormDialog(
             volume = editingVolume,
             mangas = uiState.mangas,
+            defaultMangaId = editingVolume?.mangaId ?: uiState.selectedMangaId ?: uiState.mangas.firstOrNull()?.id ?: 0,
+            getNextVolumeNumber = { mangaId -> viewModel.getNextVolumeNumber(mangaId) },
             onDismiss = { showFormDialog = false },
             onSave = { mangaId, nomorVolumeText, stokText ->
                 val target = editingVolume
@@ -224,17 +319,20 @@ fun VolumeScreen(
 private fun VolumeFormDialog(
     volume: Volume?,
     mangas: List<Manga>,
+    defaultMangaId: Int,
+    getNextVolumeNumber: (Int) -> Int,
     onDismiss: () -> Unit,
     onSave: (Int, String, String) -> Unit
 ) {
-    var selectedMangaId by remember(volume, mangas) {
-        mutableIntStateOf(volume?.mangaId ?: mangas.firstOrNull()?.id ?: 0)
+    var selectedMangaId by remember(volume, defaultMangaId) {
+        mutableIntStateOf(defaultMangaId)
     }
-    var nomorVolumeText by remember(volume) {
-        mutableStateOf(volume?.nomorVolume?.toString() ?: "1")
+    var nomorVolumeText by remember(volume, selectedMangaId) {
+        val initialVol = volume?.nomorVolume ?: getNextVolumeNumber(selectedMangaId)
+        mutableStateOf(initialVol.toString())
     }
     var stokText by remember(volume) {
-        mutableStateOf(volume?.stok?.toString() ?: "1")
+        mutableStateOf(volume?.stok?.toString() ?: "5")
     }
 
     AlertDialog(
@@ -261,22 +359,67 @@ private fun VolumeFormDialog(
                     }
                 }
 
-                OutlinedTextField(
-                    value = nomorVolumeText,
-                    onValueChange = { nomorVolumeText = it },
-                    label = { Text("Nomor Volume") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = stokText,
-                    onValueChange = { stokText = it },
-                    label = { Text("Jumlah Stok") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                // Stepper Nomor Volume
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            val current = nomorVolumeText.toIntOrNull() ?: 1
+                            if (current > 1) nomorVolumeText = (current - 1).toString()
+                        }
+                    ) {
+                        Icon(Icons.Default.Remove, contentDescription = "Kurangi volume")
+                    }
+                    OutlinedTextField(
+                        value = nomorVolumeText,
+                        onValueChange = { nomorVolumeText = it },
+                        label = { Text("Nomor Volume") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = {
+                            val current = nomorVolumeText.toIntOrNull() ?: 0
+                            nomorVolumeText = (current + 1).toString()
+                        }
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Tambah volume")
+                    }
+                }
+
+                // Stepper Stok
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            val current = stokText.toIntOrNull() ?: 0
+                            if (current > 0) stokText = (current - 1).toString()
+                        }
+                    ) {
+                        Icon(Icons.Default.Remove, contentDescription = "Kurangi stok")
+                    }
+                    OutlinedTextField(
+                        value = stokText,
+                        onValueChange = { stokText = it },
+                        label = { Text("Jumlah Stok") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = {
+                            val current = stokText.toIntOrNull() ?: 0
+                            stokText = (current + 1).toString()
+                        }
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Tambah stok")
+                    }
+                }
             }
         },
         confirmButton = {
