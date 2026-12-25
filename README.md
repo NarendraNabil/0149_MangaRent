@@ -22,8 +22,8 @@ MangaRent adalah aplikasi mobile berbasis Android yang dibangun menggunakan **Je
 - [x] CRUDS Data Manga
 - [x] CRUDS Data Volume & Stok
 - [x] CRUDS Data Genre
-- [ ] CRUDS Transaksi Sewa (Rental)
-- [ ] CRUDS Wishlist
+- [x] CRUDS Transaksi Sewa (Rental)
+- [x] CRUDS Wishlist
 - [ ] File Storage Lokal (Simpan & Baca Struk Digital `.txt`)
 
 ---
@@ -57,6 +57,6 @@ com.example.mangarent/
 | **11** | Implementasi Autentikasi JWT (Register, Login, Access Token, Refresh Token) & Session Manager | Selesai | `TokenManager`, `AuthModels`, interceptor Bearer & auto-refresh OkHttp `Authenticator`, `AuthViewModel`, layar `LoginScreen` & `RegisterScreen`, dan navigasi dasar |
 | **12** | Implementasi Navigation Compose & UI Role-Based (`admin` & `member`) | Selesai | `Routes.kt`, `CommonComponents.kt`, `AdminDashboardScreen`, `MemberDashboardScreen`, & routing multi-halaman di `AppNavigation.kt` |
 | **13** | Implementasi CRUDS Manga, Genre, dan Volume | Selesai | `CrudModels`, endpoint CRUDS di `ApiService`, `GenreViewModel`/`GenreScreen`, `MangaViewModel`/`MangaScreen` (cover Coil & detail volume Member), `VolumeViewModel`/`VolumeScreen` |
-| **14** | Implementasi CRUDS Transaksi Sewa (Rental) & Wishlist | Belum | - |
+| **14** | Implementasi CRUDS Transaksi Sewa (Rental) & Wishlist | Selesai | Endpoint & DTO Sewa + Wishlist, `RentalViewModel`/`RentalScreen` (ubah status & stok otomatis), `WishlistViewModel`/`WishlistScreen`, serta tombol Sewa & Wishlist langsung dari Katalog Manga |
 | **15** | Implementasi Local File Storage (Simpan & Baca Struk Digital `.txt`) | Belum | - |
 | **16** | Testing, bug fixing, perapihan UI, & persiapan presentasi/wawancara | Belum | - |
