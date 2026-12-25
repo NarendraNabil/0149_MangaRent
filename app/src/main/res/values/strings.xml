@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">0149_MangaRent</string>
+    <string name="app_version_name">1.0</string>
+    <string name="app_version_code">1</string>
+    <string name="app_description">Aplikasi MangaRent adalah aplikasi yang memungkinkan pengguna untuk menyewa manga secara online. Dengan MangaRent, pengguna dapat menjelajahi berbagai judul manga, membaca sinopsis, dan menyewa manga favorit mereka dengan mudah.</string>
+    <string name="app_author">Nama Pengembang</string>
 </resources>
