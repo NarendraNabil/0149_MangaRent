@@ -70,6 +70,7 @@ fun AppNavigation(
                     authViewModel.register(nama, email, password, role)
                 },
                 onNavigateToLogin = {
+                    authViewModel.clearError()
                     navController.popBackStack()
                 }
             )
