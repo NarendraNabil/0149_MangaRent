@@ -40,11 +40,26 @@ MangaRent adalah aplikasi mobile berbasis Android yang dibangun menggunakan **Je
 ```text
 com.example.mangarent/
 ├── model/          # Data class sesuai entitas database (User, Genre, Manga, Volume, Rental, Wishlist)
-├── network/        # Konfigurasi Retrofit, ApiService, & TokenManager (JWT)
-├── viewmodel/      # State management & logika pemanggilan API
+├── network/        # Konfigurasi Retrofit, ApiService, DTO, & TokenManager (JWT)
+├── storage/        # Local File Storage internal untuk simpan, baca, & hapus struk (.txt)
+├── viewmodel/      # State management & logika pemanggilan API/Storage
 ├── navigation/     # Routing antar halaman (Navigation Compose)
-└── ui/             # Tampilan layar Jetpack Compose (Auth, Admin, Member)
+└── ui/             # Tampilan layar Jetpack Compose (Auth, Dashboard, Genre, Manga, Volume, Rental, Wishlist, Receipt)
 ```
+
+---
+
+## Cara Menjalankan Aplikasi
+1. **Konfigurasi Database MySQL (XAMPP):**
+   - Jalankan **Apache** dan **MySQL** di XAMPP Control Panel.
+   - Buka `http://localhost/phpmyadmin`, lalu import file `database/mangarent_schema.sql` dari repository `0149_API_MangaRent`.
+2. **Instalasi & Menjalankan Backend API (`0149_API_MangaRent`):**
+   - Salin `.env.example` menjadi `.env` (sesuaikan kredensial MySQL bila perlu).
+   - Jalankan `npm install` lalu `npm start` hingga muncul status server berjalan di `http://localhost:3000` dan MySQL terhubung.
+3. **Menjalankan Aplikasi Android (`0149_MangaRent`):**
+   - Buka folder `0149_MangaRent` di Android Studio dan pastikan Gradle Sync berhasil.
+   - Jalankan aplikasi pada Android Emulator (terhubung otomatis ke backend melalui `http://10.0.2.2:3000/`).
+   - Daftar akun `Admin` dan `Member` dari layar Register untuk menguji seluruh fitur.
 
 ---
 
@@ -59,4 +74,4 @@ com.example.mangarent/
 | **13** | Implementasi CRUDS Manga, Genre, dan Volume | Selesai | `CrudModels`, endpoint CRUDS di `ApiService`, `GenreViewModel`/`GenreScreen`, `MangaViewModel`/`MangaScreen` (cover Coil & detail volume Member), `VolumeViewModel`/`VolumeScreen` |
 | **14** | Implementasi CRUDS Transaksi Sewa (Rental) & Wishlist | Selesai | Endpoint & DTO Sewa + Wishlist, `RentalViewModel`/`RentalScreen` (ubah status & stok otomatis), `WishlistViewModel`/`WishlistScreen`, serta tombol Sewa & Wishlist langsung dari Katalog Manga |
 | **15** | Implementasi Local File Storage (Simpan & Baca Struk Digital `.txt`) | Selesai | `ReceiptStorage.kt` (tulis/baca/hapus `.txt` di internal storage), `ReceiptViewModel`, `ReceiptScreen`, tombol `Simpan Struk` di `RentalScreen`, & filter chip Genre di `MangaScreen` |
-| **16** | Testing, bug fixing, perapihan UI, & persiapan presentasi/wawancara | Belum | - |
+| **16** | Testing, bug fixing, perapihan UI, & persiapan presentasi/wawancara | Selesai | Pembersihan kode placeholder, konfirmasi dialog Logout, perapihan `strings.xml`, kelengkapan panduan instalasi di `README.md`, & verifikasi akhir seluruh fitur SRS |
