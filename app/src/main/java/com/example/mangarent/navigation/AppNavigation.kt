@@ -15,7 +15,9 @@ import com.example.mangarent.ui.dashboard.AdminDashboardScreen
 import com.example.mangarent.ui.dashboard.MemberDashboardScreen
 import com.example.mangarent.ui.genre.GenreScreen
 import com.example.mangarent.ui.manga.MangaScreen
+import com.example.mangarent.ui.rental.RentalScreen
 import com.example.mangarent.ui.volume.VolumeScreen
+import com.example.mangarent.ui.wishlist.WishlistScreen
 import com.example.mangarent.viewmodel.AuthViewModel
 
 @Composable
@@ -113,19 +115,14 @@ fun AppNavigation(
         }
 
         composable(Routes.RENTAL_LIST) {
-            PlaceholderFeatureScreen(
-                title = if (isAdmin) "Kelola Transaksi Sewa" else "Riwayat Sewa",
-                description = "Fitur CRUDS Transaksi Sewa akan diimplementasikan di Pertemuan 14.",
+            RentalScreen(
+                isAdmin = isAdmin,
                 onBack = { navController.popBackStack() }
             )
         }
 
         composable(Routes.WISHLIST_LIST) {
-            PlaceholderFeatureScreen(
-                title = "Wishlist Saya",
-                description = "Fitur CRUDS Wishlist akan diimplementasikan di Pertemuan 14.",
-                onBack = { navController.popBackStack() }
-            )
+            WishlistScreen(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.RECEIPT_LIST) {

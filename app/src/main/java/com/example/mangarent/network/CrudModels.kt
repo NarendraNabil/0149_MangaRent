@@ -26,6 +26,26 @@ data class VolumeRequest(
     val stok: Int
 )
 
+// DTO request untuk CRUDS Transaksi Sewa (Rental)
+data class CreateRentalRequest(
+    @SerializedName("volume_id") val volumeId: Int,
+    @SerializedName("durasi_hari") val durasiHari: Int
+)
+
+data class UpdateRentalStatusRequest(
+    val status: String // "Dipinjam" atau "Dikembalikan"
+)
+
+// DTO request untuk CRUDS Wishlist
+data class CreateWishlistRequest(
+    @SerializedName("manga_id") val mangaId: Int,
+    val catatan: String?
+)
+
+data class UpdateWishlistRequest(
+    val catatan: String?
+)
+
 // Helper bersama untuk membaca pesan error JSON dari backend
 private val sharedGson = Gson()
 
