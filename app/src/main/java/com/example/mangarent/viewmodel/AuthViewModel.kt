@@ -1,14 +1,14 @@
 package com.example.mangarent.viewmodel
 
+import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mangarent.model.User
 import com.example.mangarent.network.ApiConfig
-import com.example.mangarent.network.ApiResponse
 import com.example.mangarent.network.LoginRequest
 import com.example.mangarent.network.RefreshRequest
 import com.example.mangarent.network.RegisterRequest
-import com.google.gson.Gson
+import com.example.mangarent.network.parseApiError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,8 +28,6 @@ class AuthViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
-    private val gson = Gson()
-
     init {
         // Pulihkan sesi jika user sebelumnya belum logout
         if (ApiConfig.tokenManager.isLoggedIn()) {
@@ -43,9 +41,16 @@ class AuthViewModel : ViewModel() {
     }
 
     fun login(email: String, password: String) {
-        if (email.isBlank() || password.isBlank()) {
+        val cleanEmail = email.trim()
+        if (cleanEmail.isBlank() || password.isBlank()) {
             _uiState.update {
                 it.copy(errorMessage = "Email dan kata sandi wajib diisi.")
+            }
+            return
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            _uiState.update {
+                it.copy(errorMessage = "Format email tidak valid.")
             }
             return
         }
@@ -54,7 +59,7 @@ class AuthViewModel : ViewModel() {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, successMessage = null) }
             try {
                 val response = ApiConfig.apiService.login(
-                    LoginRequest(email = email.trim(), password = password)
+                    LoginRequest(email = cleanEmail, password = password)
                 )
                 val body = response.body()
                 if (response.isSuccessful && body?.success == true && body.data != null) {
@@ -73,7 +78,7 @@ class AuthViewModel : ViewModel() {
                         )
                     }
                 } else {
-                    val errorMsg = parseErrorMessage(response.errorBody()?.string())
+                    val errorMsg = parseApiError(response.errorBody()?.string())
                         ?: body?.message
                         ?: "Login gagal. Periksa kembali email dan kata sandi."
                     _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg) }
@@ -90,9 +95,16 @@ class AuthViewModel : ViewModel() {
     }
 
     fun register(nama: String, email: String, password: String, role: String) {
-        if (nama.isBlank() || email.isBlank() || password.isBlank()) {
+        val cleanEmail = email.trim()
+        if (nama.isBlank() || cleanEmail.isBlank() || password.isBlank()) {
             _uiState.update {
                 it.copy(errorMessage = "Semua kolom wajib diisi.")
+            }
+            return
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+            _uiState.update {
+                it.copy(errorMessage = "Format email tidak valid.")
             }
             return
         }
@@ -109,7 +121,7 @@ class AuthViewModel : ViewModel() {
                 val response = ApiConfig.apiService.register(
                     RegisterRequest(
                         nama = nama.trim(),
-                        email = email.trim(),
+                        email = cleanEmail,
                         password = password,
                         role = role
                     )
@@ -124,7 +136,7 @@ class AuthViewModel : ViewModel() {
                         )
                     }
                 } else {
-                    val errorMsg = parseErrorMessage(response.errorBody()?.string())
+                    val errorMsg = parseApiError(response.errorBody()?.string())
                         ?: body?.message
                         ?: "Registrasi gagal."
                     _uiState.update { it.copy(isLoading = false, errorMessage = errorMsg) }
@@ -157,16 +169,11 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    fun clearMessages() {
-        _uiState.update { it.copy(errorMessage = null, successMessage = null) }
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
     }
 
-    private fun parseErrorMessage(errorBody: String?): String? {
-        if (errorBody.isNullOrBlank()) return null
-        return try {
-            gson.fromJson(errorBody, ApiResponse::class.java)?.message
-        } catch (_: Exception) {
-            null
-        }
+    fun clearMessages() {
+        _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }
 }

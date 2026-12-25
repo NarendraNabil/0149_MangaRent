@@ -25,6 +25,8 @@ data class VolumeUiState(
 
 class VolumeViewModel : ViewModel() {
 
+    private var maxVolumeByManga: Map<Int, Int> = emptyMap()
+
     private val _uiState = MutableStateFlow(VolumeUiState())
     val uiState: StateFlow<VolumeUiState> = _uiState.asStateFlow()
 
@@ -35,6 +37,7 @@ class VolumeViewModel : ViewModel() {
     fun loadInitialData() {
         loadVolumes()
         loadMangas()
+        refreshMaxVolumeMap()
     }
 
     fun loadVolumes(
@@ -49,8 +52,13 @@ class VolumeViewModel : ViewModel() {
                     mangaId = mangaId
                 )
                 if (res.isSuccessful && res.body()?.success == true) {
+                    val data = res.body()?.data ?: emptyList()
+                    if (query.isBlank() && mangaId == null) {
+                        maxVolumeByManga = data.groupBy { it.mangaId }
+                            .mapValues { (_, vols) -> vols.maxOfOrNull { it.nomorVolume } ?: 0 }
+                    }
                     _uiState.update {
-                        it.copy(isLoading = false, items = res.body()?.data ?: emptyList())
+                        it.copy(isLoading = false, items = data)
                     }
                 } else {
                     val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal memuat data volume."
@@ -87,11 +95,28 @@ class VolumeViewModel : ViewModel() {
         loadVolumes(mangaId = mangaId)
     }
 
-    // Hitung otomatis nomor volume berikutnya untuk manga tertentu
+    private fun refreshMaxVolumeMap() {
+        viewModelScope.launch {
+            try {
+                val res = ApiConfig.apiService.getVolumes()
+                if (res.isSuccessful && res.body()?.success == true) {
+                    val all = res.body()?.data ?: emptyList()
+                    maxVolumeByManga = all.groupBy { it.mangaId }
+                        .mapValues { (_, vols) -> vols.maxOfOrNull { it.nomorVolume } ?: 0 }
+                }
+            } catch (_: Exception) {
+                // Abaikan jika gagal menyegarkan peta volume maksimum
+            }
+        }
+    }
+
+    // Hitung otomatis nomor volume berikutnya untuk manga tertentu (tetap akurat saat sedang filter)
     fun getNextVolumeNumber(mangaId: Int): Int {
-        val maxVol = _uiState.value.items
-            .filter { it.mangaId == mangaId }
-            .maxOfOrNull { it.nomorVolume } ?: 0
+        val maxVol = maxVolumeByManga[mangaId]
+            ?: _uiState.value.items
+                .filter { it.mangaId == mangaId }
+                .maxOfOrNull { it.nomorVolume }
+            ?: 0
         return maxVol + 1
     }
 
@@ -152,6 +177,7 @@ class VolumeViewModel : ViewModel() {
                 if (res.isSuccessful && res.body()?.success == true) {
                     _uiState.update { it.copy(infoMessage = "Volume $nomorVolume berhasil ditambahkan.") }
                     loadVolumes()
+                    refreshMaxVolumeMap()
                 } else {
                     val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal menambahkan volume."
                     _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
@@ -184,6 +210,7 @@ class VolumeViewModel : ViewModel() {
                 if (res.isSuccessful && res.body()?.success == true) {
                     _uiState.update { it.copy(infoMessage = "Volume berhasil diperbarui.") }
                     loadVolumes()
+                    refreshMaxVolumeMap()
                 } else {
                     val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal memperbarui volume."
                     _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
@@ -204,6 +231,7 @@ class VolumeViewModel : ViewModel() {
                 if (res.isSuccessful && res.body()?.success == true) {
                     _uiState.update { it.copy(infoMessage = "Volume berhasil dihapus.") }
                     loadVolumes()
+                    refreshMaxVolumeMap()
                 } else {
                     val msg = parseApiError(res.errorBody()?.string()) ?: "Gagal menghapus volume."
                     _uiState.update { it.copy(isLoading = false, errorMessage = msg) }
