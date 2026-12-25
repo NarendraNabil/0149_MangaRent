@@ -17,8 +17,8 @@ MangaRent adalah aplikasi mobile berbasis Android yang dibangun menggunakan **Je
 
 ## Daftar Fitur (Sesuai SRS)
 - [x] Autentikasi JWT (Register, Login, Access Token & Refresh Token)
-- [ ] Role-Based Access (`admin` & `member`)
-- [ ] Navigation Compose (Multi-page routing)
+- [x] Role-Based Access (`admin` & `member`)
+- [x] Navigation Compose (Multi-page routing)
 - [ ] CRUDS Data Manga
 - [ ] CRUDS Data Volume & Stok
 - [ ] CRUDS Data Genre
@@ -55,7 +55,7 @@ com.example.mangarent/
 | **9** | Setup project Android (`0149_MangaRent`), finalisasi SRS, penambahan dependency Gradle, README, & pembuatan `Models.kt` sesuai ERD | Selesai | Project berhasil sync Gradle; 6 data model (`User`, `Genre`, `Manga`, `Volume`, `Rental`, `Wishlist`) siap digunakan |
 | **10** | Setup backend API (`0149_API_MangaRent`), import database MySQL di XAMPP, & konfigurasi Retrofit di Android | Selesai | Tambah izin `INTERNET` + `usesCleartextTraffic`, serta `ApiConfig.kt` & `ApiService.kt` untuk koneksi ke `http://10.0.2.2:3000/` |
 | **11** | Implementasi Autentikasi JWT (Register, Login, Access Token, Refresh Token) & Session Manager | Selesai | `TokenManager`, `AuthModels`, interceptor Bearer & auto-refresh OkHttp `Authenticator`, `AuthViewModel`, layar `LoginScreen` & `RegisterScreen`, dan navigasi dasar |
-| **12** | Implementasi Navigation Compose & UI Role-Based (`admin` & `member`) | Belum | - |
+| **12** | Implementasi Navigation Compose & UI Role-Based (`admin` & `member`) | Selesai | `Routes.kt`, `CommonComponents.kt`, `AdminDashboardScreen`, `MemberDashboardScreen`, & routing multi-halaman di `AppNavigation.kt` |
 | **13** | Implementasi CRUDS Manga, Genre, dan Volume | Belum | - |
 | **14** | Implementasi CRUDS Transaksi Sewa (Rental) & Wishlist | Belum | - |
 | **15** | Implementasi Local File Storage (Simpan & Baca Struk Digital `.txt`) | Belum | - |
