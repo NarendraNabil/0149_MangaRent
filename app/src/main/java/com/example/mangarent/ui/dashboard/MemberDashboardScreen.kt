@@ -26,11 +26,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.mangarent.model.User
 import com.example.mangarent.ui.components.DashboardMenuCard
+import com.example.mangarent.ui.components.LogoutConfirmDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,12 +47,14 @@ fun MemberDashboardScreen(
     onOpenReceipts: () -> Unit,
     onLogoutClick: () -> Unit
 ) {
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text("MangaRent") },
                 actions = {
-                    IconButton(onClick = onLogoutClick) {
+                    IconButton(onClick = { showLogoutDialog = true }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Logout,
                             contentDescription = "Logout"
@@ -128,5 +135,15 @@ fun MemberDashboardScreen(
                 onClick = onOpenReceipts
             )
         }
+    }
+
+    if (showLogoutDialog) {
+        LogoutConfirmDialog(
+            onDismiss = { showLogoutDialog = false },
+            onConfirm = {
+                showLogoutDialog = false
+                onLogoutClick()
+            }
+        )
     }
 }
