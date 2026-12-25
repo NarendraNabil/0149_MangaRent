@@ -127,8 +127,31 @@ fun MangaScreen(
                 query = uiState.searchQuery,
                 onQueryChange = { viewModel.onSearchChange(it) },
                 placeholder = "Cari judul, penulis, atau genre...",
-                modifier = Modifier.padding(vertical = 8.dp)
+                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
             )
+
+            // Filter cepat berdasarkan genre (sesuai SRS 3.4.2)
+            if (uiState.genres.isNotEmpty()) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(bottom = 8.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = uiState.selectedGenreId == null,
+                            onClick = { viewModel.onSelectGenre(null) },
+                            label = { Text("Semua") }
+                        )
+                    }
+                    items(uiState.genres, key = { it.id }) { genre ->
+                        FilterChip(
+                            selected = uiState.selectedGenreId == genre.id,
+                            onClick = { viewModel.onSelectGenre(genre.id) },
+                            label = { Text(genre.namaGenre) }
+                        )
+                    }
+                }
+            }
 
             when {
                 uiState.isLoading && uiState.items.isEmpty() -> {
